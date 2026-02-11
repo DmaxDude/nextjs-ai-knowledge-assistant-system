@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js AI Knowledge Assistant
+
+A lightweight Retrieval-Augmented Generation (RAG) chat app built with Next.js and the OpenAI API.
+
+## Features
+
+- Streaming responses from `gpt-4o-mini`
+- Local RAG context retrieval with embeddings + cosine similarity
+- Conversation memory (previous user/assistant turns are sent with each request)
+- Markdown rendering for assistant messages (including tables, lists, and fenced code blocks)
+- Auto-scroll behavior during streaming responses
+- Stronger API and client-side error handling (quota, auth, timeout, malformed responses)
+- Polished responsive chat UI
+
+## Tech Stack
+
+- Next.js App Router
+- React + TypeScript
+- OpenAI Node SDK
+- Zod request validation
+- Tailwind CSS v4
+- `react-markdown` + `remark-gfm`
+
+## Project Structure
+
+- `app/chat/page.tsx`: chat UI, streaming client logic, memory payloads, markdown rendering
+- `app/api/chat/route.ts`: chat API route, RAG context lookup, streaming model response
+- `lib/ai/rag.ts`: embedding-based retrieval with keyword fallback
+- `lib/ai/prompt.ts`: system prompt construction
+- `lib/ai/errors.ts`: OpenAI error normalization/classification
+- `lib/validation/chat.ts`: request schema and history validation
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Set your API key in `.env.local`:
+
+```env
+OPENAI_API_KEY=your_api_key_here
+```
+
+4. Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open `http://localhost:3010/chat`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## NPM Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev`: start development server on port `3010`
+- `npm run build`: production build
+- `npm run start`: start production server
+- `npm run lint`: run ESLint
 
-## Learn More
+## How Chat Requests Work
 
-To learn more about Next.js, take a look at the following resources:
+1. The UI sends `{ message, history }` to `POST /api/chat`.
+2. The server retrieves relevant local context from the knowledge base.
+3. A system prompt is built with that context.
+4. The model receives:
+   - system message (RAG context rules)
+   - conversation history (memory)
+   - latest user message
+5. The response is streamed back to the client and rendered as markdown.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Troubleshooting
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `429 insufficient_quota`:
+  - Your OpenAI project has no remaining quota/credits.
+  - Add billing credits, upgrade your plan, or switch to a key with available quota.
+- `401 authentication failed`:
+  - Check that `OPENAI_API_KEY` is set correctly in `.env.local`.
+- Empty or interrupted stream:
+  - The UI surfaces a readable error and allows retrying directly in chat.

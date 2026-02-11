@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -12,15 +12,75 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
+}
+
+.markdown {
+  color: inherit;
+  line-height: 1.65;
+}
+
+.markdown p + p {
+  margin-top: 0.6rem;
+}
+
+.markdown ul,
+.markdown ol {
+  margin-top: 0.55rem;
+  margin-bottom: 0.55rem;
+  padding-left: 1.35rem;
+}
+
+.markdown li + li {
+  margin-top: 0.25rem;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin-top: 0.8rem;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.markdown code {
+  border-radius: 0.35rem;
+  background: #e2e8f0;
+  padding: 0.1rem 0.35rem;
+  font-family: var(--font-geist-mono), "Cascadia Code", monospace;
+  font-size: 0.86em;
+}
+
+.markdown pre {
+  margin-top: 0.75rem;
+  margin-bottom: 0.6rem;
+  overflow-x: auto;
+  border-radius: 0.7rem;
+  background: #0f172a;
+  padding: 0.85rem;
+}
+
+.markdown pre code {
+  background: transparent;
+  color: #e2e8f0;
+  padding: 0;
+}
+
+.markdown a {
+  color: #0f766e;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.markdown blockquote {
+  margin-top: 0.65rem;
+  margin-bottom: 0.65rem;
+  border-left: 3px solid #94a3b8;
+  padding-left: 0.85rem;
+  color: #475569;
 }
